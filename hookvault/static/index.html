@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HookVault — Ad Creative Intelligence</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --bg-elev: #111114;
+    --bg-card: #141418;
+    --bg-hover: #1b1b21;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --text: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --text-dim: #71717a;
+    --accent: #8b5cf6;
+    --accent-soft: rgba(139,92,246,0.16);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16,185,129,0.16);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245,158,11,0.16);
+    --rose: #f43f5e;
+    --cyan: #06b6d4;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    height: 62px;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 22px;
+    background: rgba(9,9,11,0.86);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    font-weight: 700; letter-spacing: -0.02em; font-size: 16px;
+  }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff;
+    box-shadow: 0 0 22px rgba(139,92,246,0.4);
+  }
+  .brand-sub {
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 99px;
+    letter-spacing: 0.02em;
+  }
+  .search-wrap {
+    flex: 1; max-width: 480px; position: relative;
+  }
+  .search-wrap input {
+    width: 100%; height: 38px; padding: 0 38px 0 36px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    outline: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--accent); background: rgba(255,255,255,0.07);
+  }
+  .search-icon {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim); pointer-events: none; font-size: 14px;
+  }
+  .search-kbd {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; color: var(--text-dim); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 5px; pointer-events: none;
+  }
+  .nav-tabs {
+    display: flex; gap: 4px; background: rgba(255,255,255,0.04);
+    padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .nav-tab {
+    background: transparent; border: none; padding: 6px 13px; border-radius: 7px;
+    font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all 0.15s;
+  }
+  .nav-tab.active { background: var(--bg-hover); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+  .nav-tab:hover:not(.active) { color: var(--text); }
+  .stats-pill {
+    margin-left: auto; display: flex; align-items: center; gap: 10px;
+    font-size: 12px; color: var(--text-muted); flex-shrink: 0;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 99px;
+  }
+  .stats-pill b { color: var(--text); font-weight: 600; }
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+  }
+
+  /* Layout */
+  .layout {
+    display: grid; grid-template-columns: 272px 1fr; min-height: calc(100vh - 62px);
+  }
+  .sidebar {
+    position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto;
+    padding: 18px 16px 28px; border-right: 1px solid var(--border);
+    background: var(--bg-elev);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .sidebar::-webkit-scrollbar { width: 5px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 9px; }
+
+  .filter-section { display: flex; flex-direction: column; gap: 7px; }
+  .filter-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--text-dim);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .seg-group {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: rgba(255,255,255,0.03); padding: 3px; border-radius: 9px; border: 1px solid var(--border);
+  }
+  .seg-group.two { grid-template-columns: repeat(2, 1fr); }
+  .seg-group.four { grid-template-columns: repeat(4, 1fr); }
+  .seg-group.five { grid-template-columns: repeat(5, 1fr); }
+  .seg-btn {
+    border: none; background: transparent; padding: 6px 4px; border-radius: 7px;
+    font-size: 12px; font-weight: 500; color: var(--text-muted); transition: all 0.12s;
+  }
+  .seg-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .seg-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: var(--text); }
+
+  select, .num-input {
+    width: 100%; height: 35px; padding: 0 10px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; color: var(--text); outline: none;
+  }
+  select:focus, .num-input:focus { border-color: var(--accent); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .check-row {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+  .formula-box {
+    font-size: 11px; color: var(--text-dim); line-height: 1.5;
+    padding: 10px 11px; border-radius: 10px;
+    background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.18);
+  }
+  .formula-box strong { color: #c4b5fd; }
+
+  /* Main content */
+  .main { padding: 20px 24px 60px; min-width: 0; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .result-summary { font-size: 14px; color: var(--text-muted); }
+  .result-summary b { color: var(--text); font-weight: 600; }
+  .active-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-soft); color: #ddd6fe; border: 1px solid rgba(139,92,246,0.3);
+    padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500;
+  }
+  .chip button { background: none; border: none; color: inherit; font-size: 14px; line-height: 1; }
+
+  /* Cards Grid */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    cursor: pointer;
+  }
+  .card:hover {
+    transform: translateY(-2px); border-color: var(--border-strong);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+  }
+  .card-media {
+    position: relative; aspect-ratio: 4 / 5; background: #0d0d10; overflow: hidden;
+  }
+  .card-media img, .card-media video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.35s ease;
+  }
+  .card:hover .card-media img { transform: scale(1.03); }
+  .card-media::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 28%, transparent 65%, rgba(0,0,0,0.82) 100%);
+  }
+  .score-badge {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.18);
+  }
+  .tier-S { background: linear-gradient(135deg, rgba(16,185,129,0.92), rgba(6,182,212,0.92)); color: #041f18; }
+  .tier-A { background: rgba(139,92,246,0.9); color: #fff; }
+  .tier-B { background: rgba(245,158,11,0.88); color: #1c1002; }
+  .tier-C { background: rgba(39,39,42,0.88); color: #d4d4d8; }
+
+  .media-pill {
+    position: absolute; top: 10px; right: 44px; z-index: 2;
+    padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    background: rgba(9,9,11,0.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7;
+  }
+  .save-btn {
+    position: absolute; top: 8px; right: 8px; z-index: 3;
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(9,9,11,0.72); backdrop-filter: blur(8px);
+    display: grid; place-items: center; color: #e4e4e7; font-size: 14px;
+    transition: all 0.15s;
+  }
+  .save-btn.saved { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .save-btn:hover { transform: scale(1.06); }
+
+  .media-bottom {
+    position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11px; font-weight: 600; color: #f4f4f5;
+  }
+  .proof-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+  .proof-pill {
+    background: rgba(9,9,11,0.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 3px 7px; border-radius: 6px;
+  }
+  .proof-pill.hot { border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
+
+  .card-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .brand-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .avatar {
+    width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+  }
+  .brand-name {
+    font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cat-tag {
+    margin-left: auto; font-size: 11px; color: var(--text-dim);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px;
+  }
+  .hook-quote {
+    font-size: 12.5px; color: #d4d4d8; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    min-height: 35px;
+  }
+  .hook-quote.spoken { color: #e9d5ff; }
+  .dna-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+  .dna-pill {
+    font-size: 11px; font-weight: 500; padding: 3px 7px; border-radius: 6px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .dna-pill.fmt { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.28); color: #ddd6fe; }
+  .dna-pill.hook { background: rgba(6,182,212,0.12); border-color: rgba(6,182,212,0.28); color: #a5f3fc; }
+  .dna-pill.score { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.28); color: #6ee7b7; }
+  .dna-pill.uncl { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); color: #fcd34d; }
+
+  .load-more-wrap { display: flex; justify-content: center; margin-top: 28px; }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: none;
+    padding: 10px 22px; border-radius: 10px; font-weight: 600; font-size: 13px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 9px; font-weight: 500; font-size: 12.5px;
+    transition: background 0.15s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+  /* Drawer / Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(1160px, 100%); max-height: 92vh;
+    background: var(--bg-elev); border: 1px solid var(--border-strong);
+    border-radius: 18px; overflow: hidden;
+    display: grid; grid-template-columns: 400px 1fr;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.7);
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .modal { grid-template-columns: 1fr; max-height: 95vh; overflow-y: auto; }
+  }
+  .modal-left {
+    background: #050507; border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .player-box {
+    width: 100%; aspect-ratio: 9 / 14; max-height: 540px;
+    background: #000; display: grid; place-items: center; position: relative;
+  }
+  .player-box video, .player-box img {
+    width: 100%; height: 100%; object-fit: contain;
+  }
+  .modal-links {
+    padding: 14px; display: flex; flex-wrap: wrap; gap: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .modal-right {
+    padding: 22px 24px 28px; overflow-y: auto; max-height: 92vh;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .modal-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    font-size: 18px; color: var(--text-muted);
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+
+  .score-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 11px; padding: 12px;
+  }
+  .kpi-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 22px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .analyze-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 16px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(6,182,212,0.12));
+    border: 1px solid rgba(139,92,246,0.38);
+  }
+
+  .section-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 8px;
+  }
+  .jev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .jev-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 11px; padding: 11px 12px;
+  }
+  .jev-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .jev-dim { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .jev-conf { font-size: 11px; color: var(--emerald); font-weight: 600; }
+  .jev-win { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+  .prob-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .prob-name { width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prob-bar-bg { flex: 1; height: 5px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; }
+  .prob-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+
+  .noul-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+  .noul-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 10px; border-radius: 8px; font-size: 12px;
+    background: var(--bg-card); border: 1px solid var(--border);
+  }
+  .noul-pct { font-weight: 700; }
+  .noul-hi { color: var(--emerald); }
+  .noul-mid { color: var(--amber); }
+  .noul-lo { color: var(--text-dim); }
+
+  .hook-callout {
+    padding: 12px 14px; border-radius: 11px;
+    background: rgba(139,92,246,0.1); border-left: 3px solid var(--accent);
+    font-size: 13.5px; color: #f3e8ff;
+  }
+  .transcript-box {
+    max-height: 220px; overflow-y: auto; padding: 10px 12px;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .seg-row {
+    display: flex; gap: 10px; padding: 4px 6px; border-radius: 6px;
+    cursor: pointer; transition: background 0.12s; font-size: 13px;
+  }
+  .seg-row:hover { background: rgba(139,92,246,0.16); }
+  .seg-ts {
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px;
+    color: var(--cyan); flex-shrink: 0; padding-top: 2px;
+  }
+  .copy-box {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 12px 14px; white-space: pre-wrap; font-size: 13px; color: #d4d4d8;
+    max-height: 180px; overflow-y: auto;
+  }
+  .board-save-box {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .board-save-row { display: flex; gap: 8px; }
+
+  /* Analytics view */
+  .analytics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 1000px) { .analytics-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .panel.full { grid-column: 1 / -1; }
+  .panel h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; }
+  .bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-item { display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+  .bar-item:hover .bar-label { color: #c4b5fd; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; }
+  .bar-label { font-weight: 500; }
+  .bar-nums { color: var(--text-muted); font-size: 12px; }
+  .bar-track { height: 7px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+
+  /* Boards view */
+  .boards-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  .board-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .board-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .board-card.active, .board-card:hover { border-color: var(--accent); }
+
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; z-index: 200;
+    background: #18181b; border: 1px solid var(--border-strong); color: var(--text);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: none;
+  }
+  .toast.show { display: block; }
+  .empty { padding: 60px 20px; text-align: center; color: var(--text-muted); }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25); border-top-color: #fff;
+    animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">HV</div>
+    <span>HookVault</span>
+    <span class="brand-sub">JEV 1.14</span>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="searchInput" type="text" placeholder="Search brands, hooks, transcripts, angles..." autocomplete="off" />
+    <span class="search-kbd">/</span>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-view="discover">Discover &amp; Rank</button>
+    <button class="nav-tab" data-view="analytics">Market Intel</button>
+    <button class="nav-tab" data-view="boards">Swipe Boards</button>
+  </nav>
+  <div class="stats-pill" id="globalStats">
+    <span class="dot-live"></span>
+    <span>Loading catalog...</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="filter-section">
+      <div class="filter-label">Dataset Scope</div>
+      <div class="seg-group" id="scopeGroup">
+        <button class="seg-btn active" data-val="classified">Classified</button>
+        <button class="seg-btn" data-val="all">All 46.5k</button>
+        <button class="seg-btn" data-val="transcribed">Scripts</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Rank By</div>
+      <select id="sortSelect">
+        <option value="winner_score">Winner Score (Composite)</option>
+        <option value="hook_strength">Hook Strength (Jev)</option>
+        <option value="creative_score">Creative Craft (Jev)</option>
+        <option value="market_score">Market Proof Score</option>
+        <option value="variants">Most Scaled (Variants)</option>
+        <option value="running_days">Longest Running (Days)</option>
+        <option value="newest">Newest Launched</option>
+      </select>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Winner Tier</div>
+      <div class="seg-group five" id="tierGroup">
+        <button class="seg-btn active" data-val="all">All</button>
+        <button class="seg-btn" data-val="S">S</button>
+        <button class="seg-btn" data-val="A">A</button>
+        <button class="seg-btn" data-val="B">B</button>
+        <button class="seg-btn" data-val="C">C</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Media Type</div>
+      <div class="seg-group" id="mediaGroup">
+        <button class="seg-btn active" data-val="all">All</button>
+        <button class="seg-btn" data-val="video">Video</button>
+        <button class="seg-btn" data-val="image">Image</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Target Gender (Jev)</div>
+      <div class="seg-group four" id="genderGroup">
+        <button class="seg-btn active" data-val="all">All</button>
+        <button class="seg-btn" data-val="women">Women</button>
+        <button class="seg-btn" data-val="men">Men</button>
+        <button class="seg-btn" data-val="unisex_agnostic">Agnostic</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Vertical &amp; Sub-Niche (34 Niches)</div>
+      <select id="verticalSelect"><option value="all">All Verticals (Jev)</option></select>
+      <select id="subNicheSelect"><option value="all">All 34 Sub-Niches (Jev)</option></select>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Business Model &amp; Price Tier</div>
+      <div class="two-col">
+        <select id="modelSelect"><option value="all">Model: All</option></select>
+        <select id="priceSelect"><option value="all">Price: All</option></select>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Psych Angle &amp; Script Playbook</div>
+      <select id="psychSelect"><option value="all">All Psych Angles</option></select>
+      <select id="archetypeSelect"><option value="all">All Script Playbooks</option></select>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Age / Lifestage &amp; Raw Category</div>
+      <div class="two-col">
+        <select id="ageSelect"><option value="all">Age: All</option></select>
+        <select id="categorySelect"><option value="all">Raw Cat: All</option></select>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Creative Format (Jev)</div>
+      <select id="formatSelect"><option value="all">All Formats</option></select>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Hook Type (Jev)</div>
+      <select id="hookSelect"><option value="all">All Hook Types</option></select>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Awareness Stage (Jev)</div>
+      <select id="awarenessSelect"><option value="all">All Stages</option></select>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Offer Type (Jev)</div>
+      <select id="offerSelect"><option value="all">All Offer Types</option></select>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Visual Style &amp; Demo</div>
+      <div class="two-col">
+        <select id="visualSelect"><option value="all">Visual: All</option></select>
+        <select id="demoSelect"><option value="all">Demo: All</option></select>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Market Proof Thresholds</div>
+      <div class="two-col">
+        <input class="num-input" id="minDaysInput" type="number" min="0" placeholder="Min days" />
+        <input class="num-input" id="minVariantsInput" type="number" min="1" placeholder="Min variants" />
+      </div>
+      <label class="check-row"><input type="checkbox" id="activeOnlyCheck" /> Active ads only</label>
+    </div>
+
+    <button class="btn-reset" id="resetBtn">Reset All Filters</button>
+
+    <div class="formula-box">
+      <strong>Winner Score (0–100)</strong><br/>
+      55% Market Proof (log longevity + active variant scaling) + 45% Jev 1.14 Creative Craft (quality, hook strength, DR &amp; proof).
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DISCOVER VIEW -->
+    <section id="view-discover">
+      <div class="toolbar">
+        <div class="result-summary" id="resultSummary">Loading ads...</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-ghost" id="refreshBtn">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="active-chips" id="activeChips"></div>
+      <div class="grid" id="adsGrid"></div>
+      <div class="load-more-wrap">
+        <button class="btn-primary" id="loadMoreBtn" style="display:none">Load More Ads</button>
+      </div>
+    </section>
+
+    <!-- ANALYTICS VIEW -->
+    <section id="view-analytics" style="display:none">
+      <div class="toolbar">
+        <div class="result-summary"><b>Market Intelligence</b> — live aggregations for your current filter slice</div>
+      </div>
+      <div class="analytics-grid" id="analyticsContent"></div>
+    </section>
+
+    <!-- BOARDS VIEW -->
+    <section id="view-boards" style="display:none">
+      <div class="boards-header">
+        <div class="result-summary"><b>Swipe File Boards</b> — save winning ads, add strategist notes, export client briefs</div>
+        <div style="display:flex;gap:8px;">
+          <input id="newBoardName" class="num-input" style="width:200px" placeholder="New client / board name..." />
+          <button class="btn-primary" id="createBoardBtn">+ Create Board</button>
+        </div>
+      </div>
+      <div class="board-cards" id="boardsList"></div>
+      <div id="boardItemsWrap"></div>
+    </section>
+  </main>
+</div>
+
+<!-- AD TEARDOWN MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <div class="modal-left" id="modalLeft"></div>
+    <div class="modal-right" id="modalRight"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  view: "discover",
+  scope: "classified",
+  sort: "winner_score",
+  tier: "all",
+  media_type: "all",
+  target_gender: "all",
+  business_model: "all",
+  vertical: "all",
+  sub_niche: "all",
+  price_tier: "all",
+  psych_angle: "all",
+  script_archetype: "all",
+  age_lifestage: "all",
+  category: "all",
+  creative_format: "all",
+  hook_type: "all",
+  awareness_stage: "all",
+  offer_type: "all",
+  visual_style: "all",
+  target_demographic: "all",
+  q: "",
+  min_days: "",
+  min_variants: "",
+  active_only: false,
+  page_id: "",
+  page_brand_label: "",
+  offset: 0,
+  limit: 36,
+  total: 0,
+  items: [],
+  boards: [],
+  activeBoardId: null,
+  meta: null,
+};
+
+const $ = (id) => document.getElementById(id);
+const fmtLabel = (s) => (s || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtTime = (sec) => {
+  const s = Math.max(0, Math.floor(sec || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function buildParams(extra = {}) {
+  const p = new URLSearchParams();
+  const map = {
+    scope: state.scope,
+    sort: state.sort,
+    tier: state.tier,
+    media_type: state.media_type,
+    target_gender: state.target_gender,
+    business_model: state.business_model,
+    vertical: state.vertical,
+    sub_niche: state.sub_niche,
+    price_tier: state.price_tier,
+    psych_angle: state.psych_angle,
+    script_archetype: state.script_archetype,
+    age_lifestage: state.age_lifestage,
+    category: state.category,
+    creative_format: state.creative_format,
+    hook_type: state.hook_type,
+    awareness_stage: state.awareness_stage,
+    offer_type: state.offer_type,
+    visual_style: state.visual_style,
+    target_demographic: state.target_demographic,
+    q: state.q,
+    min_days: state.min_days,
+    min_variants: state.min_variants,
+    page_id: state.page_id,
+    active_only: state.active_only ? "1" : "",
+    ...extra,
+  };
+  for (const [k, v] of Object.entries(map)) {
+    if (v !== "" && v !== "all" && v != null) p.set(k, v);
+  }
+  return p.toString();
+}
+
+async function fetchMeta() {
+  const res = await fetch("/api/meta");
+  const data = await res.json();
+  state.meta = data;
+  const t = data.totals;
+  $("globalStats").innerHTML = `<span class="dot-live"></span> <b>${Number(t.total_ads).toLocaleString()}</b> Ads · <b>${Number(t.classified_ads).toLocaleString()}</b> Jev Analyzed · <b>${Number(t.transcribed_ads).toLocaleString()}</b> Scripts`;
+
+  const fillSelect = (id, allLabel, items, valKey, labelFn) => {
+    const sel = $(id);
+    const prev = sel.value;
+    sel.innerHTML = `<option value="all">${allLabel}</option>` + items.map((i) => `<option value="${esc(i[valKey])}">${esc(labelFn(i))} (${i.count})</option>`).join("");
+    if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  };
+  fillSelect("verticalSelect", "All Verticals (Jev)", data.taxonomy.vertical || [], "value", (i) => fmtLabel(i.value));
+  fillSelect("subNicheSelect", "All Sub-Niches (Jev)", data.taxonomy.sub_niche || [], "value", (i) => fmtLabel(i.value));
+  fillSelect("modelSelect", "Model: All", data.taxonomy.business_model || [], "value", (i) => fmtLabel(i.value));
+  fillSelect("priceSelect", "Price: All", data.taxonomy.price_tier || [], "value", (i) => fmtLabel(i.value));
+  fillSelect("psychSelect", "All Psych Angles", data.taxonomy.psych_angle || [], "value", (i) => fmtLabel(i.value));
+  fillSelect("archetypeSelect", "All Script Playbooks", data.taxonomy.script_archetype || [], "value", (i) => fmtLabel(i.value));
+  fillSelect("ageSelect", "Age: All", data.taxonomy.age_lifestage || [], "value", (i) => fmtLabel(i.value));
+  fillSelect("categorySelect", "Raw Cat: All", data.categories, "name", (i) => i.name);
+  fillSelect("formatSelect", "All Formats", data.taxonomy.creative_format, "value", (i) => fmtLabel(i.value));
+  fillSelect("hookSelect", "All Hook Types", data.taxonomy.hook_type, "value", (i) => fmtLabel(i.value));
+  fillSelect("awarenessSelect", "All Stages", data.taxonomy.awareness_stage, "value", (i) => fmtLabel(i.value));
+  fillSelect("offerSelect", "All Offer Types", data.taxonomy.offer_type, "value", (i) => fmtLabel(i.value));
+  fillSelect("visualSelect", "Visual: All", data.taxonomy.visual_style, "value", (i) => fmtLabel(i.value));
+  fillSelect("demoSelect", "Demo: All", data.taxonomy.target_demographic, "value", (i) => fmtLabel(i.value));
+}
+
+async function fetchBoards() {
+  const res = await fetch("/api/boards");
+  const data = await res.json();
+  state.boards = data.boards;
+  if (state.view === "boards") renderBoards();
+}
+
+function renderActiveChips() {
+  const chips = [];
+  if (state.page_id) chips.push({ label: `Brand: ${state.page_brand_label || state.page_id}`, clear: () => { state.page_id = ""; state.page_brand_label = ""; } });
+  if (state.q) chips.push({ label: `Search: "${state.q}"`, clear: () => { state.q = ""; $("searchInput").value = ""; } });
+  const named = [
+    ["vertical", "Vertical", "verticalSelect"],
+    ["sub_niche", "Sub-Niche", "subNicheSelect"],
+    ["business_model", "Model", "modelSelect"],
+    ["price_tier", "Price", "priceSelect"],
+    ["psych_angle", "Psych Angle", "psychSelect"],
+    ["script_archetype", "Playbook", "archetypeSelect"],
+    ["age_lifestage", "Age", "ageSelect"],
+    ["category", "Raw Cat", "categorySelect"],
+    ["creative_format", "Format", "formatSelect"],
+    ["hook_type", "Hook", "hookSelect"],
+    ["awareness_stage", "Awareness", "awarenessSelect"],
+    ["offer_type", "Offer", "offerSelect"],
+    ["visual_style", "Visual", "visualSelect"],
+    ["target_demographic", "Demo", "demoSelect"],
+  ];
+  if (state.target_gender && state.target_gender !== "all") {
+    chips.push({
+      label: `Gender: ${fmtLabel(state.target_gender)}`,
+      clear: () => {
+        state.target_gender = "all";
+        document.querySelectorAll("#genderGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+      },
+    });
+  }
+  for (const [k, lbl, sel] of named) {
+    if (state[k] && state[k] !== "all") {
+      chips.push({ label: `${lbl}: ${fmtLabel(state[k])}`, clear: () => { state[k] = "all"; $(sel).value = "all"; } });
+    }
+  }
+  const wrap = $("activeChips");
+  wrap.innerHTML = "";
+  for (const ch of chips) {
+    const el = document.createElement("span");
+    el.className = "chip";
+    el.innerHTML = `${esc(ch.label)} <button title="Remove">×</button>`;
+    el.querySelector("button").onclick = () => { ch.clear(); reloadCurrentView(); };
+    wrap.appendChild(el);
+  }
+}
+
+function renderCard(ad) {
+  const card = document.createElement("div");
+  card.className = "card";
+  const isSaved = (ad.board_ids || []).length > 0;
+  const hookOrHead = ad.hook_first_5s
+    ? `<div class="hook-quote spoken">“${esc(ad.hook_first_5s)}”</div>`
+    : `<div class="hook-quote">${esc(ad.headline || ad.primary_text || "No copy provided")}</div>`;
+
+  const durStr = ad.duration_s ? ` ${fmtTime(ad.duration_s)}` : "";
+  const genderPill = ad.target_gender
+    ? `<span class="dna-pill">${ad.target_gender === "unisex_agnostic" ? "Agnostic" : fmtLabel(ad.target_gender)}</span>`
+    : "";
+  const dnaHtml = ad.is_classified
+    ? `
+      ${genderPill}
+      <span class="dna-pill fmt">${esc(fmtLabel(ad.creative_format))}</span>
+      <span class="dna-pill hook">${esc(fmtLabel(ad.hook_type))}</span>
+      ${ad.hook_strength != null ? `<span class="dna-pill score">Hook ${Number(ad.hook_strength).toFixed(1)}/3</span>` : ""}
+    `
+    : `<span class="dna-pill uncl">Market Proof · Click to Analyze w/ Jev</span>`;
+
+  const displayCat = ad.sub_niche ? fmtLabel(ad.sub_niche) : (ad.vertical ? fmtLabel(ad.vertical) : ad.category_name);
+
+  card.innerHTML = `
+    <div class="card-media">
+      <img src="${esc(ad.thumb_url || ad.poster_url || "")}" alt="" loading="lazy" />
+      <div class="score-badge tier-${esc(ad.tier)}">${esc(ad.tier)} · ${Number(ad.winner_score).toFixed(1)}</div>
+      <div class="media-pill">${esc(ad.media_type)}${durStr}</div>
+      <button class="save-btn ${isSaved ? "saved" : ""}" title="Quick save to Winning Hooks">${isSaved ? "★" : "☆"}</button>
+      <div class="media-bottom">
+        <div class="proof-pills">
+          <span class="proof-pill ${ad.running_days >= 90 ? "hot" : ""}">${ad.running_days}d</span>
+          <span class="proof-pill ${ad.collation_count >= 5 ? "hot" : ""}">${ad.collation_count}× variants</span>
+        </div>
+        ${ad.has_transcript ? `<span class="proof-pill">CC</span>` : ""}
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="brand-row">
+        <img class="avatar" src="${esc(ad.page_avatar_url || "")}" alt="" onerror="this.style.visibility='hidden'" />
+        <span class="brand-name">${esc(ad.brand_name)}</span>
+        <span class="cat-tag">${esc(displayCat)}</span>
+      </div>
+      ${hookOrHead}
+      <div class="dna-row">${dnaHtml}</div>
+    </div>
+  `;
+
+  // Hover video preview for video ads
+  if (ad.media_type === "video" && ad.video_url) {
+    let hoverTimer = null;
+    const mediaBox = card.querySelector(".card-media");
+    card.addEventListener("mouseenter", () => {
+      hoverTimer = setTimeout(() => {
+        if (mediaBox.querySelector("video")) return;
+        const v = document.createElement("video");
+        v.src = ad.video_url;
+        v.muted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.autoplay = true;
+        v.style.position = "absolute";
+        v.style.inset = "0";
+        v.style.zIndex = "1";
+        mediaBox.appendChild(v);
+        v.play().catch(() => {});
+      }, 320);
+    });
+    card.addEventListener("mouseleave", () => {
+      clearTimeout(hoverTimer);
+      const v = mediaBox.querySelector("video");
+      if (v) { v.pause(); v.remove(); }
+    });
+  }
+
+  // Quick save button
+  card.querySelector(".save-btn").onclick = async (e) => {
+    e.stopPropagation();
+    const defaultBoard = state.boards[0]?.id || 1;
+    const btn = e.currentTarget;
+    if (btn.classList.contains("saved")) {
+      await fetch(`/api/boards/${defaultBoard}/items/${ad.id}`, { method: "DELETE" });
+      btn.classList.remove("saved"); btn.textContent = "☆";
+      showToast("Removed from Winning Hooks");
+    } else {
+      await fetch(`/api/boards/${defaultBoard}/items`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ad_id: ad.id, note: "" }),
+      });
+      btn.classList.add("saved"); btn.textContent = "★";
+      showToast(`Saved ${ad.brand_name} to Winning Hooks`);
+    }
+    fetchBoards();
+  };
+
+  card.onclick = () => openModal(ad.id);
+  return card;
+}
+
+async function loadAds(append = false) {
+  if (!append) {
+    state.offset = 0;
+    state.items = [];
+    $("adsGrid").innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span>Loading ads...</div>`;
+  }
+  renderActiveChips();
+  const qs = buildParams({ limit: state.limit, offset: state.offset });
+  const res = await fetch(`/api/ads?${qs}`);
+  const data = await res.json();
+  state.total = data.total;
+  if (!append) $("adsGrid").innerHTML = "";
+  if (data.items.length === 0 && !append) {
+    $("adsGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">No ads match these filters. Try switching Scope to <b>All 46.5k</b> or clearing filters.</div>`;
+  } else {
+    for (const ad of data.items) {
+      state.items.push(ad);
+      $("adsGrid").appendChild(renderCard(ad));
+    }
+  }
+  $("resultSummary").innerHTML = `Showing <b>${state.items.length.toLocaleString()}</b> of <b>${state.total.toLocaleString()}</b> ads`;
+  $("loadMoreBtn").style.display = state.items.length < state.total ? "inline-block" : "none";
+}
+
+async function openModal(adId) {
+  $("modalBackdrop").classList.add("open");
+  $("modalLeft").innerHTML = `<div class="empty"><span class="spinner"></span>Loading creative...</div>`;
+  $("modalRight").innerHTML = `<div class="empty"><span class="spinner"></span>Loading teardown...</div>`;
+  const res = await fetch(`/api/ads/${adId}`);
+  const ad = await res.json();
+  renderModal(ad);
+}
+
+function renderModal(ad) {
+  const mediaHtml = ad.media_type === "video"
+    ? `<video id="detailVideo" src="${esc(ad.video_url)}" poster="${esc(ad.poster_url || ad.thumb_url || "")}" controls playsinline></video>`
+    : `<img src="${esc(ad.video_url || ad.thumb_url || "")}" alt="" />`;
+
+  $("modalLeft").innerHTML = `
+    <div class="player-box">${mediaHtml}</div>
+    <div class="modal-links">
+      ${ad.landing_url ? `<a class="btn-ghost" href="${esc(ad.landing_url)}" target="_blank" rel="noopener">↗ Landing Page</a>` : ""}
+      ${ad.source_url ? `<a class="btn-ghost" href="${esc(ad.source_url)}" target="_blank" rel="noopener">↗ Meta Ad Library</a>` : ""}
+      ${ad.brand_url ? `<a class="btn-ghost" href="${esc(ad.brand_url)}" target="_blank" rel="noopener">↗ Brand on WinningAds</a>` : ""}
+      <button class="btn-ghost" id="filterBrandBtn">Filter Brand</button>
+      ${ad.hook_first_5s ? `<button class="btn-ghost" id="copyHookBtn">Copy 5s Hook</button>` : ""}
+    </div>
+    ${ad.brand_other_ads?.length ? `
+      <div style="padding:0 14px 14px">
+        <div class="section-title">More from ${esc(ad.brand_name)}</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          ${ad.brand_other_ads.map((s) => `
+            <div onclick="openModal('${esc(s.id)}')" style="cursor:pointer;border-radius:8px;overflow:hidden;border:1px solid var(--border);position:relative;aspect-ratio:4/5;background:#111">
+              <img src="${esc(s.thumb_url || "")}" style="width:100%;height:100%;object-fit:cover" />
+              <span style="position:absolute;bottom:3px;left:3px;font-size:10px;font-weight:700;background:rgba(0,0,0,0.75);padding:1px 5px;border-radius:4px">${esc(s.tier)}·${Number(s.winner_score).toFixed(0)}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
+  `;
+
+  $("filterBrandBtn").onclick = () => {
+    closeModal();
+    state.scope = "all";
+    document.querySelectorAll("#scopeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+    state.page_id = ad.page_id;
+    state.page_brand_label = ad.brand_name;
+    switchView("discover");
+    loadAds(false);
+  };
+  if ($("copyHookBtn")) {
+    $("copyHookBtn").onclick = () => {
+      navigator.clipboard.writeText(ad.hook_first_5s);
+      showToast("Copied 5s hook to clipboard!");
+    };
+  }
+
+  // Jev probability cards
+  const answers = ad.jev_answers || {};
+  const choiceDims = [
+    ["target_gender", "Target Gender"],
+    ["business_model", "Business Model"],
+    ["vertical", "Industry Vertical"],
+    ["sub_niche", "Sub-Niche"],
+    ["price_tier", "Price Tier"],
+    ["psych_angle", "Psych Angle"],
+    ["script_archetype", "Script Playbook"],
+    ["age_lifestage", "Age / Lifestage"],
+    ["creative_format", "Creative Format"],
+    ["hook_type", "Hook Strategy"],
+    ["awareness_stage", "Awareness Stage"],
+    ["visual_style", "Visual Style"],
+    ["offer_type", "Offer Type"],
+    ["target_demographic", "Target Demo"],
+  ];
+  const jevCardsHtml = choiceDims.map(([key, title]) => {
+    const a = answers[key];
+    if (!a) return "";
+    const probs = Object.entries(a.probabilities || {}).filter(([, v]) => v >= 0.02).sort((x, y) => y[1] - x[1]).slice(0, 3);
+    return `
+      <div class="jev-card">
+        <div class="jev-head">
+          <span class="jev-dim">${title}</span>
+          <span class="jev-conf">${Math.round((a.confidence || 0) * 100)}% conf</span>
+        </div>
+        <div class="jev-win">${esc(fmtLabel(a.choice))}</div>
+        ${probs.map(([k, p]) => `
+          <div class="prob-row">
+            <span class="prob-name">${esc(fmtLabel(k))}</span>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${Math.round(p * 100)}%"></div></div>
+            <span style="width:30px;text-align:right">${Math.round(p * 100)}%</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }).join("");
+
+  const noulDims = [
+    ["is_direct_response", "Direct Response"],
+    ["has_strong_hook", "Strong Hook"],
+    ["has_social_proof", "Social Proof"],
+    ["has_urgency_or_scarcity", "Urgency / Scarcity"],
+    ["has_text_overlay", "Text Overlay"],
+  ];
+  const noulHtml = ad.is_classified ? `
+    <div class="noul-strip">
+      ${noulDims.map(([k, lbl]) => {
+        const v = Number(ad[k] ?? 0);
+        const cls = v >= 0.7 ? "noul-hi" : v >= 0.4 ? "noul-mid" : "noul-lo";
+        return `<div class="noul-pill"><span>${lbl}</span><span class="noul-pct ${cls}">${Math.round(v * 100)}%</span></div>`;
+      }).join("")}
+    </div>
+  ` : "";
+
+  const needsAnalyze = !ad.is_classified || (ad.media_type === "video" && !ad.has_transcript);
+  const analyzeBannerHtml = needsAnalyze ? `
+    <div class="analyze-banner">
+      <div>
+        <div style="font-weight:600;font-size:13.5px">${ad.is_classified ? "Missing Video Transcript" : "Run Live AI Creative Teardown"}</div>
+        <div style="font-size:12px;color:var(--text-muted)">Streams audio locally via Whisper + classifies multimodally via Jev 1.14 (~2s, ~$0.00015).</div>
+      </div>
+      <button class="btn-primary" id="analyzeNowBtn">⚡ Analyze Now</button>
+    </div>
+  ` : "";
+
+  const segmentsHtml = (ad.segments || []).length ? `
+    <div>
+      <div class="section-title">Timestamped Transcript (Click to Seek)</div>
+      ${ad.hook_first_5s ? `<div class="hook-callout" style="margin-bottom:8px"><b>First 5s Hook:</b> “${esc(ad.hook_first_5s)}”</div>` : ""}
+      <div class="transcript-box">
+        ${ad.segments.map(([st, en, txt]) => `
+          <div class="seg-row" data-seek="${st}">
+            <span class="seg-ts">${fmtTime(st)}</span>
+            <span>${esc(txt)}</span>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  ` : "";
+
+  const boardOptions = state.boards.map((b) => `<option value="${b.id}">${esc(b.name)} (${b.item_count})</option>`).join("");
+  const existingBoardsHtml = (ad.boards || []).length
+    ? `<div style="font-size:12px;color:#c4b5fd">Saved in: ${ad.boards.map((b) => `<b>${esc(b.name)}</b>${b.note ? ` (“${esc(b.note)}”)` : ""}`).join(" · ")}</div>`
+    : "";
+
+  $("modalRight").innerHTML = `
+    <div class="modal-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <img class="avatar" src="${esc(ad.page_avatar_url || "")}" onerror="this.style.display='none'" />
+          <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.02em">${esc(ad.brand_name)}</h2>
+          <span class="score-badge tier-${esc(ad.tier)}" style="position:static">Tier ${esc(ad.tier)} · ${Number(ad.winner_score).toFixed(1)}</span>
+          <span style="font-size:12px;color:var(--text-muted)">${esc(ad.category_name)} · ${ad.is_active ? "🟢 Active" : "⚪ Inactive"}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px">
+          Launched ${esc(ad.started_running_on || "unknown")} · ${ad.running_days} days running · ${ad.collation_count} active variants · ${(ad.page_like_count || 0).toLocaleString()} page likes
+        </div>
+      </div>
+      <button class="close-btn" id="closeModalBtn">×</button>
+    </div>
+
+    <div class="score-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Winner Score</div>
+        <div class="kpi-val" style="color:#6ee7b7">${Number(ad.winner_score).toFixed(1)}<span style="font-size:13px;color:var(--text-dim)">/100</span></div>
+        <div class="kpi-sub">${ad.is_classified ? "Market + Jev" : "Market only"}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Market Proof</div>
+        <div class="kpi-val">${Number(ad.market_score).toFixed(1)}</div>
+        <div class="kpi-sub">Long ${ad.longevity_score} · Scale ${ad.scaling_score}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hook Strength</div>
+        <div class="kpi-val" style="color:#a5f3fc">${ad.hook_strength != null ? Number(ad.hook_strength).toFixed(2) + "/3" : "—"}</div>
+        <div class="kpi-sub">${ad.hook_type ? esc(fmtLabel(ad.hook_type)) : "Not analyzed"}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Creative Quality</div>
+        <div class="kpi-val" style="color:#ddd6fe">${ad.overall_creative_quality != null ? Number(ad.overall_creative_quality).toFixed(2) + "/3" : "—"}</div>
+        <div class="kpi-sub">${ad.creative_score != null ? `Craft ${ad.creative_score}/100` : "Not analyzed"}</div>
+      </div>
+    </div>
+
+    ${analyzeBannerHtml}
+
+    ${ad.is_classified ? `
+      <div>
+        <div class="section-title">Jev 1.14 Calibrated Creative DNA ${ad.jev_cost ? `<span style="font-weight:400;color:var(--text-dim)">($${Number(ad.jev_cost).toFixed(5)})</span>` : ""}</div>
+        <div class="jev-grid">${jevCardsHtml}</div>
+      </div>
+      ${noulHtml}
+    ` : ""}
+
+    ${segmentsHtml}
+
+    <div>
+      <div class="section-title">Ad Copy &amp; Tags</div>
+      ${ad.headline ? `<div style="font-weight:600;margin-bottom:6px">${esc(ad.headline)} ${ad.cta_text ? `<span class="dna-pill" style="margin-left:6px">${esc(ad.cta_text)}</span>` : ""}</div>` : ""}
+      ${ad.primary_text ? `<div class="copy-box">${esc(ad.primary_text)}</div>` : ""}
+      <div class="dna-row" style="margin-top:8px">
+        ${(ad.tags || []).slice(0, 14).map((t) => `<span class="dna-pill">${esc(t)}</span>`).join("")}
+      </div>
+    </div>
+
+    <div class="board-save-box">
+      <div class="section-title" style="margin-bottom:0">Save to Swipe Board</div>
+      ${existingBoardsHtml}
+      <div class="board-save-row">
+        <select id="modalBoardSelect" style="width:200px">${boardOptions}</select>
+        <input id="modalNoteInput" class="num-input" style="flex:1" placeholder="Add strategist note (e.g., 'Test this hook angle for Q1')..." />
+        <button class="btn-primary" id="modalSaveBoardBtn">Save</button>
+      </div>
+    </div>
+  `;
+
+  $("closeModalBtn").onclick = closeModal;
+
+  document.querySelectorAll(".seg-row").forEach((el) => {
+    el.onclick = () => {
+      const v = $("detailVideo");
+      if (v) { v.currentTime = Number(el.dataset.seek || 0); v.play(); }
+    };
+  });
+
+  if ($("analyzeNowBtn")) {
+    $("analyzeNowBtn").onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span>Analyzing...`;
+      try {
+        const res = await fetch(`/api/ads/${ad.id}/analyze`, { method: "POST" });
+        const updated = await res.json();
+        if (!res.ok) throw new Error(updated.error || "Analysis failed");
+        renderModal(updated);
+        showToast(`Analyzed ${updated.brand_name}! Winner Score: ${updated.winner_score}`);
+        fetchMeta();
+        if (state.view === "discover") loadAds(false);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "⚡ Retry Analyze";
+        showToast(`Error: ${err.message}`);
+      }
+    };
+  }
+
+  $("modalSaveBoardBtn").onclick = async () => {
+    const boardId = $("modalBoardSelect").value;
+    const note = $("modalNoteInput").value.trim();
+    await fetch(`/api/boards/${boardId}/items`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ad_id: ad.id, note }),
+    });
+    showToast("Saved to swipe board!");
+    await fetchBoards();
+    openModal(ad.id);
+  };
+}
+
+function closeModal() {
+  const v = $("detailVideo");
+  if (v) v.pause();
+  $("modalBackdrop").classList.remove("open");
+}
+
+async function loadAnalytics() {
+  $("analyticsContent").innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span>Computing market intelligence...</div>`;
+  const qs = buildParams();
+  const res = await fetch(`/api/analytics?${qs}`);
+  const d = await res.json();
+
+  const renderBarPanel = (title, rows, filterKey, selectId) => {
+    const maxCount = Math.max(1, ...rows.map((r) => r.count));
+    return `
+      <div class="panel">
+        <h3><span>${title}</span><span style="color:var(--text-dim);font-weight:400;font-size:12px">Click any bar to filter</span></h3>
+        <div class="bar-list">
+          ${rows.length ? rows.map((r) => `
+            <div class="bar-item" data-fkey="${filterKey}" data-fval="${esc(r.label)}" data-sel="${selectId}">
+              <div class="bar-meta">
+                <span class="bar-label">${esc(fmtLabel(r.label))}</span>
+                <span class="bar-nums"><b>${r.count}</b> ads · avg score <b>${r.avg_winner}</b> · hook ${r.avg_hook ?? "—"}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.round((r.count / maxCount) * 100)}%"></div></div>
+            </div>
+          `).join("") : `<div style="color:var(--text-dim);font-size:13px">No Jev-classified ads in this slice yet.</div>`}
+        </div>
+      </div>
+    `;
+  };
+
+  const combosHtml = `
+    <div class="panel full">
+      <h3><span>Top Performing Format × Hook Combinations</span><span style="color:var(--text-dim);font-weight:400;font-size:12px">Min 2 classified ads · sorted by avg Winner Score</span></h3>
+      ${d.winning_combos.length ? `
+        <table>
+          <thead><tr><th>Creative Format</th><th>Hook Strategy</th><th>Ads</th><th>Avg Winner Score</th><th>Avg Hook Strength</th></tr></thead>
+          <tbody>
+            ${d.winning_combos.map((c) => `
+              <tr style="cursor:pointer" data-combo-fmt="${esc(c.creative_format)}" data-combo-hook="${esc(c.hook_type)}">
+                <td><span class="dna-pill fmt">${esc(fmtLabel(c.creative_format))}</span></td>
+                <td><span class="dna-pill hook">${esc(fmtLabel(c.hook_type))}</span></td>
+                <td>${c.count}</td>
+                <td><b style="color:#6ee7b7">${c.avg_winner}</b> / 100</td>
+                <td><b>${c.avg_hook}</b> / 3</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      ` : `<div style="color:var(--text-dim)">Classify more ads in this filter slice to populate combinations.</div>`}
+    </div>
+  `;
+
+  const brandsHtml = `
+    <div class="panel full">
+      <h3><span>Top Scaling Brands (in Current Filter Slice)</span><span style="color:var(--text-dim);font-weight:400;font-size:12px">Click a brand to inspect all its ads</span></h3>
+      <table>
+        <thead><tr><th>Brand</th><th>Category</th><th>Ads</th><th>Total Variants</th><th>Avg Days</th><th>Top Winner Score</th></tr></thead>
+        <tbody>
+          ${d.top_brands.map((b) => `
+            <tr style="cursor:pointer" data-brand-id="${esc(b.page_id)}" data-brand-name="${esc(b.brand_name)}">
+              <td style="display:flex;align-items:center;gap:8px;font-weight:600">
+                <img class="avatar" src="${esc(b.page_avatar_url || "")}" onerror="this.style.visibility='hidden'" />
+                ${esc(b.brand_name)}
+              </td>
+              <td style="color:var(--text-muted)">${esc(b.category_name)}</td>
+              <td>${b.ad_count}</td>
+              <td><b>${b.total_variants}×</b></td>
+              <td>${Math.round(b.avg_days || 0)}d</td>
+              <td><b style="color:#6ee7b7">${b.max_winner}</b></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  $("analyticsContent").innerHTML =
+    renderBarPanel("Sub-Niches (Top 16)", (d.by_sub_niche || []).slice(0, 16), "sub_niche", "subNicheSelect") +
+    renderBarPanel("Industry Vertical (Jev)", d.by_vertical || [], "vertical", "verticalSelect") +
+    renderBarPanel("Target Gender (Jev)", d.by_gender || [], "target_gender", "genderGroup") +
+    renderBarPanel("Business Model (Jev)", d.by_model || [], "business_model", "modelSelect") +
+    renderBarPanel("Psychological Buying Angle", d.by_psych_angle || [], "psych_angle", "psychSelect") +
+    renderBarPanel("Script Playbook Archetype", d.by_script_archetype || [], "script_archetype", "archetypeSelect") +
+    renderBarPanel("Estimated Price Tier", d.by_price_tier || [], "price_tier", "priceSelect") +
+    renderBarPanel("Age / Lifestage (Jev)", d.by_age || [], "age_lifestage", "ageSelect") +
+    renderBarPanel("Hook Types", d.by_hook, "hook_type", "hookSelect") +
+    renderBarPanel("Creative Formats", d.by_format, "creative_format", "formatSelect") +
+    renderBarPanel("Awareness Stages (Eugene Schwartz)", d.by_awareness, "awareness_stage", "awarenessSelect") +
+    renderBarPanel("Offer Types", d.by_offer, "offer_type", "offerSelect") +
+    combosHtml +
+    brandsHtml;
+
+  document.querySelectorAll(".bar-item").forEach((el) => {
+    el.onclick = () => {
+      state[el.dataset.fkey] = el.dataset.fval;
+      if (el.dataset.sel === "genderGroup") {
+        document.querySelectorAll("#genderGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === el.dataset.fval));
+      } else {
+        $(el.dataset.sel).value = el.dataset.fval;
+      }
+      switchView("discover");
+      loadAds(false);
+    };
+  });
+  document.querySelectorAll("tr[data-combo-fmt]").forEach((el) => {
+    el.onclick = () => {
+      state.creative_format = el.dataset.comboFmt;
+      state.hook_type = el.dataset.comboHook;
+      $("formatSelect").value = state.creative_format;
+      $("hookSelect").value = state.hook_type;
+      switchView("discover");
+      loadAds(false);
+    };
+  });
+  document.querySelectorAll("tr[data-brand-id]").forEach((el) => {
+    el.onclick = () => {
+      state.scope = "all";
+      document.querySelectorAll("#scopeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+      state.page_id = el.dataset.brandId;
+      state.page_brand_label = el.dataset.brandName;
+      switchView("discover");
+      loadAds(false);
+    };
+  });
+}
+
+async function renderBoards() {
+  const wrap = $("boardsList");
+  if (!state.activeBoardId && state.boards.length) state.activeBoardId = state.boards[0].id;
+  wrap.innerHTML = state.boards.map((b) => `
+    <div class="board-card ${b.id === state.activeBoardId ? "active" : ""}" data-bid="${b.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:15px">${esc(b.name)}</strong>
+        <span class="dna-pill fmt">${b.item_count} saved</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-muted)">${esc(b.description || "Custom creative swipe board")}</div>
+      <div style="display:flex;gap:8px;margin-top:auto">
+        <a class="btn-ghost" href="/api/boards/${b.id}/export?format=md" onclick="event.stopPropagation()">↓ Brief (.md)</a>
+        <a class="btn-ghost" href="/api/boards/${b.id}/export?format=csv" onclick="event.stopPropagation()">↓ Export (.csv)</a>
+      </div>
+    </div>
+  `).join("");
+
+  wrap.querySelectorAll(".board-card").forEach((el) => {
+    el.onclick = () => { state.activeBoardId = Number(el.dataset.bid); renderBoards(); };
+  });
+
+  const itemsWrap = $("boardItemsWrap");
+  if (!state.activeBoardId) { itemsWrap.innerHTML = ""; return; }
+  const res = await fetch(`/api/ads?scope=all&board_id=${state.activeBoardId}&limit=100`);
+  const data = await res.json();
+  const activeBoard = state.boards.find((b) => b.id === state.activeBoardId);
+  itemsWrap.innerHTML = `<div class="section-title" style="margin-bottom:12px">${esc(activeBoard?.name || "Board")} (${data.total} ads)</div>`;
+  if (!data.items.length) {
+    itemsWrap.innerHTML += `<div class="empty">No ads saved to this board yet. Click ☆ on any ad card or save from an ad teardown.</div>`;
+  } else {
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const ad of data.items) grid.appendChild(renderCard(ad));
+    itemsWrap.appendChild(grid);
+  }
+}
+
+function switchView(view) {
+  state.view = view;
+  document.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", t.dataset.view === view));
+  $("view-discover").style.display = view === "discover" ? "block" : "none";
+  $("view-analytics").style.display = view === "analytics" ? "block" : "none";
+  $("view-boards").style.display = view === "boards" ? "block" : "none";
+  if (view === "analytics") loadAnalytics();
+  if (view === "boards") fetchBoards().then(renderBoards);
+}
+
+function reloadCurrentView() {
+  if (state.view === "discover") loadAds(false);
+  else if (state.view === "analytics") loadAnalytics();
+  else if (state.view === "boards") renderBoards();
+}
+
+// Wire controls
+function bindSeg(groupId, stateKey) {
+  document.querySelectorAll(`#${groupId} .seg-btn`).forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state[stateKey] = btn.dataset.val;
+      reloadCurrentView();
+    };
+  });
+}
+bindSeg("scopeGroup", "scope");
+bindSeg("tierGroup", "tier");
+bindSeg("mediaGroup", "media_type");
+bindSeg("genderGroup", "target_gender");
+
+for (const [id, key] of [
+  ["sortSelect", "sort"], ["verticalSelect", "vertical"], ["subNicheSelect", "sub_niche"],
+  ["modelSelect", "business_model"], ["priceSelect", "price_tier"],
+  ["psychSelect", "psych_angle"], ["archetypeSelect", "script_archetype"],
+  ["ageSelect", "age_lifestage"], ["categorySelect", "category"], ["formatSelect", "creative_format"],
+  ["hookSelect", "hook_type"], ["awarenessSelect", "awareness_stage"], ["offerSelect", "offer_type"],
+  ["visualSelect", "visual_style"], ["demoSelect", "target_demographic"],
+]) {
+  $(id).onchange = (e) => { state[key] = e.target.value; reloadCurrentView(); };
+}
+
+let searchTimer = null;
+$("searchInput").oninput = (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.q = e.target.value.trim(); reloadCurrentView(); }, 220);
+};
+$("minDaysInput").onchange = (e) => { state.min_days = e.target.value; reloadCurrentView(); };
+$("minVariantsInput").onchange = (e) => { state.min_variants = e.target.value; reloadCurrentView(); };
+$("activeOnlyCheck").onchange = (e) => { state.active_only = e.target.checked; reloadCurrentView(); };
+
+$("resetBtn").onclick = () => {
+  Object.assign(state, {
+    scope: "classified", sort: "winner_score", tier: "all", media_type: "all",
+    target_gender: "all", business_model: "all", vertical: "all", sub_niche: "all",
+    price_tier: "all", psych_angle: "all", script_archetype: "all", age_lifestage: "all",
+    category: "all", creative_format: "all", hook_type: "all", awareness_stage: "all",
+    offer_type: "all", visual_style: "all", target_demographic: "all",
+    q: "", min_days: "", min_variants: "", active_only: false, page_id: "", page_brand_label: "",
+  });
+  $("searchInput").value = "";
+  $("minDaysInput").value = "";
+  $("minVariantsInput").value = "";
+  $("activeOnlyCheck").checked = false;
+  for (const id of ["verticalSelect","subNicheSelect","modelSelect","priceSelect","psychSelect","archetypeSelect","ageSelect","categorySelect","formatSelect","hookSelect","awarenessSelect","offerSelect","visualSelect","demoSelect"]) $(id).value = "all";
+  $("sortSelect").value = "winner_score";
+  document.querySelectorAll("#scopeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === "classified"));
+  document.querySelectorAll("#tierGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+  document.querySelectorAll("#mediaGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+  document.querySelectorAll("#genderGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+  reloadCurrentView();
+};
+
+$("loadMoreBtn").onclick = () => { state.offset += state.limit; loadAds(true); };
+$("refreshBtn").onclick = () => { fetchMeta(); reloadCurrentView(); };
+$("modalBackdrop").onclick = (e) => { if (e.target === $("modalBackdrop")) closeModal(); };
+document.querySelectorAll(".nav-tab").forEach((t) => { t.onclick = () => switchView(t.dataset.view); });
+
+$("createBoardBtn").onclick = async () => {
+  const name = $("newBoardName").value.trim();
+  if (!name) return;
+  const res = await fetch("/api/boards", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (res.ok) {
+    const b = await res.json();
+    $("newBoardName").value = "";
+    state.activeBoardId = b.id;
+    await fetchBoards();
+    renderBoards();
+    showToast(`Created board "${name}"`);
+  } else {
+    showToast("Board already exists");
+  }
+};
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault();
+    $("searchInput").focus();
+  }
+});
+
+// Boot
+Promise.all([fetchMeta(), fetchBoards()]).then(() => loadAds(false));
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Secrets & local environment — NEVER commit
+.env
+.env.*
+!.env.example
+
+# Scraped datasets, transcripts, classifications & SQLite indexes
+data/
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+*.csv
+*.wav
+*.mp4
+
+# Local model weights
+*.bin
+*.gguf
+*.safetensors
+
+# Python / OS / Editor
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.DS_Store
+.vscode/
+.idea/
